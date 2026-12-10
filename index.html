@@ -65,6 +65,18 @@ body.auth-locked .auth-gate{display:flex}
 .auth-user{display:flex;align-items:center;gap:10px;color:#dce7f8;font-size:12px}
 .auth-user button{border:1px solid #ffffff40;background:#ffffff14;color:white;border-radius:9px;padding:8px 11px}
 @media(max-width:520px){.auth-card{padding:23px;border-radius:20px}.auth-gate{padding:15px}}
+
+.family-panel{margin:0 0 18px;border:1px solid #dfe7f3;background:linear-gradient(120deg,#fff,#f4f8ff);border-radius:18px;padding:17px 20px;box-shadow:var(--shadow)}
+.family-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.family-title{font-weight:800;font-size:15px}.family-state{font-size:12px;color:var(--muted);margin-top:3px}
+.family-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.family-actions input{min-width:0;width:190px;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:white;color:var(--ink)}
+.family-actions button{border:0;border-radius:10px;padding:10px 13px;font-weight:700}
+.family-create{background:#eaf0ff;color:#425fd0}.family-join{background:#e9f8f0;color:#16865b}
+.family-connected{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.family-code{font-weight:800;letter-spacing:1.5px;background:#edf1ff;color:#405fd0;padding:7px 10px;border-radius:9px}
+.family-status{font-size:12px;color:#748198;margin-top:9px}
+@media(max-width:520px){.family-panel{padding:15px}.family-actions{width:100%}.family-actions input{width:100%;flex:1}.family-actions button{flex:1}.family-top{align-items:flex-start}}
 </style></head>
 <body class="auth-locked">
 <section class="auth-gate" id="authGate" aria-label="Вход в семейный бюджет">
@@ -85,6 +97,17 @@ body.auth-locked .auth-gate{display:flex}
 <header class="top"><div class="brand">◈ Семейный бюджет<small>Понятный контроль денег — шаг за шагом</small></div><div class="top-actions"><button class="btn ghost" id="exportBtn">Экспорт</button><button class="btn ghost" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
 <nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="plans">Планы и долги</button><button class="nav-tab" data-view="payments">Платежи</button></nav>
 <main class="wrap"><div class="toolbar"><h1>Обзор финансов</h1><input class="month" id="month" type="month"></div>
+<section class="family-panel" id="familyPanel">
+ <div class="family-top"><div><div class="family-title">👨‍👩‍👧 Семейный доступ</div><div class="family-state" id="familyState">Создайте общее пространство или присоединитесь по коду приглашения.</div></div></div>
+ <div class="family-actions" id="familySetup">
+  <input id="familyName" maxlength="80" placeholder="Название семьи" value="Наша семья" aria-label="Название семьи">
+  <button class="family-create" id="createFamily">Создать семью</button>
+  <input id="familyCodeInput" maxlength="12" placeholder="Код приглашения" aria-label="Код приглашения">
+  <button class="family-join" id="joinFamily">Ввести код</button>
+ </div>
+ <div class="family-connected" id="familyConnected"><b id="familyNameLabel">Наша семья</b><span>Код для второго участника:</span><span class="family-code" id="familyCodeLabel"></span><button class="btn soft" id="copyFamilyCode" type="button">Скопировать код</button></div>
+ <div class="family-status" id="familyStatus" role="status" aria-live="polite">После настройки базы данные можно будет синхронизировать между аккаунтами.</div>
+</section>
 <div class="grid">
 <section data-page="overview" class="card metric"><div class="label">Доходы за месяц</div><div class="value income" id="income">0 ₽</div><div class="hint">Все поступления</div></section>
 <section class="card metric"><div class="label">Расходы за месяц</div><div class="value expense" id="expenses">0 ₽</div><div class="hint">Все траты</div></section>
@@ -104,7 +127,9 @@ const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('ru-RU',
 const cats={expense:['Продукты','Жильё и коммунальные','Транспорт','Здоровье','Дом и быт','Питомцы','Связь и интернет','Развлечения','Одежда','Кредиты и долги','Дети','Прочее'],income:['Зарплата','Подработка','Пособия','Подарки','Проценты и доходы','Прочее']};
 const defaultBudgets={'Продукты':15000,'Жильё и коммунальные':6000,'Транспорт':5000,'Здоровье':3000,'Дом и быт':3000,'Питомцы':10000,'Связь и интернет':1500,'Развлечения':3000,'Одежда':3000,'Кредиты и долги':0,'Дети':0,'Прочее':3000};
 let data=JSON.parse(localStorage.getItem('familyBudgetData')||'null')||{transactions:[],budgets:defaultBudgets,debts:[],goals:[]};data.debts=data.debts||[];data.goals=data.goals||[];data.bills=data.bills||[];let type='expense';
-const save=()=>localStorage.setItem('familyBudgetData',JSON.stringify(data));
+const save=()=>{localStorage.setItem('familyBudgetData',JSON.stringify(data));window.familyCloud?.queueSave(data);};
+window.getFamilyLocalData=()=>data;
+window.setFamilyLocalData=next=>{data={...next,transactions:next.transactions||[],budgets:next.budgets||defaultBudgets,debts:next.debts||[],goals:next.goals||[],bills:next.bills||[]};save();render();renderPlans();renderBills();};
 const today=()=>new Date().toISOString().slice(0,10);
 $('month').value=today().slice(0,7);$('date').value=today();
 function options(){ $('category').innerHTML=cats[type].map(c=>'<option>'+c+'</option>').join(''); }
@@ -168,6 +193,53 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://revarqzhukrjayvxqvbn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GLyIu08sprZ824oD4w8c-g_lEwiNglc';
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let activeFamily=null, syncTimer=null, syncing=false;
+const familyState=document.getElementById('familyState'), familyStatus=document.getElementById('familyStatus');
+const familySetup=document.getElementById('familySetup'), familyConnected=document.getElementById('familyConnected');
+function familyMessage(text,error=false){familyStatus.textContent=text;familyStatus.style.color=error?'#bd4545':'';}
+function showFamily(family){activeFamily=family;familySetup.style.display=family?'none':'flex';familyConnected.style.display=family?'flex':'none';familyState.textContent=family?'Общее пространство подключено. Записи доступны участникам семьи.':'Создайте общее пространство или присоединитесь по коду приглашения.';if(family){document.getElementById('familyNameLabel').textContent=family.name;document.getElementById('familyCodeLabel').textContent=family.invite_code;}}
+function mergeData(local,remote){const out={...local,...remote};for(const key of ['transactions','debts','goals','bills']){const map=new Map();[...(local[key]||[]),...(remote[key]||[])].forEach(item=>map.set(String(item.id),item));out[key]=[...map.values()];}out.budgets={...(local.budgets||{}),...(remote.budgets||{})};return out;}
+async function loadFamily(){
+ familyMessage('Проверяем семейное пространство…');
+ const {data:membership,error:memberError}=await client.from('family_members').select('family_id,role').limit(1).maybeSingle();
+ if(memberError){showFamily(null);familyMessage('Не удалось загрузить семейный доступ. Проверьте, что SQL-схема выполнена в Supabase. '+memberError.message,true);return;}
+ if(!membership){showFamily(null);familyMessage('Аккаунт готов. Создайте семью или введите код, который получил второй участник.');return;}
+ const [{data:family,error:familyError},{data:shared,error:dataError}]=await Promise.all([
+  client.from('family_spaces').select('id,name,invite_code').eq('id',membership.family_id).single(),
+  client.from('family_data').select('data,updated_at').eq('family_id',membership.family_id).single()
+ ]);
+ if(familyError||dataError){showFamily(null);familyMessage((familyError||dataError).message,true);return;}
+ showFamily(family);const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
+ window.setFamilyLocalData(merged);
+ familyMessage('Семья подключена. Данные синхронизируются между устройствами после изменений.');
+ if(JSON.stringify(merged)!==JSON.stringify(shared.data||{}))await writeCloud(merged);
+}
+async function writeCloud(value){
+ if(!activeFamily||syncing)return;
+ syncing=true;
+ try{const {error}=await client.from('family_data').upsert({family_id:activeFamily.id,data:value,updated_at:new Date().toISOString(),updated_by:(await client.auth.getUser()).data.user.id},{onConflict:'family_id'});if(error)throw error;familyMessage('Синхронизировано с облаком.');}
+ catch(err){familyMessage('Не удалось синхронизировать: '+err.message,true);}
+ finally{syncing=false;}
+}
+window.familyCloud={queueSave(value){if(!activeFamily)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
+async function createFamily(){
+ const name=document.getElementById('familyName').value.trim()||'Наша семья';
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+ const {data,error}=await client.rpc('create_family_space',{p_name:name,p_code:code,p_data:window.getFamilyLocalData()});
+ if(error){familyMessage(error.message,true);return;}
+ await loadFamily();
+}
+async function joinFamily(){
+ const code=document.getElementById('familyCodeInput').value.trim().toUpperCase();
+ if(!code){familyMessage('Введите код приглашения.',true);return;}
+ const {error}=await client.rpc('join_family_by_code',{p_code:code});
+ if(error){familyMessage(error.message,true);return;}
+ await loadFamily();
+}
+document.getElementById('createFamily').addEventListener('click',createFamily);
+document.getElementById('joinFamily').addEventListener('click',joinFamily);
+document.getElementById('copyFamilyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(activeFamily.invite_code);familyMessage('Код приглашения скопирован. Передайте его только члену семьи.');}catch{familyMessage('Не удалось скопировать автоматически. Запишите код вручную.',true);}});
+
 const gate = document.getElementById('authGate');
 const form = document.getElementById('authForm');
 const email = document.getElementById('authEmail');
@@ -179,8 +251,8 @@ const signupTab = document.getElementById('authSignupTab');
 let mode = 'login';
 function say(text,kind=''){message.textContent=text;message.className='auth-message '+kind;}
 function setMode(next){mode=next;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');submit.textContent=mode==='login'?'Войти':'Создать аккаунт';password.autocomplete=mode==='login'?'current-password':'new-password';say('');}
-function unlock(session){if(!session)return;document.body.classList.remove('auth-locked');gate.hidden=true;let slot=document.querySelector('.top-actions');if(slot&&!document.getElementById('authUser')){const wrap=document.createElement('div');wrap.className='auth-user';wrap.id='authUser';const label=document.createElement('span');label.textContent=session.user.email||'Аккаунт';const out=document.createElement('button');out.type='button';out.textContent='Выйти';out.onclick=async()=>{out.disabled=true;const {error}=await client.auth.signOut();if(error){say(error.message,'error');out.disabled=false;}};wrap.append(label,out);slot.prepend(wrap);}}
-function lock(){document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
+function unlock(session){if(!session)return;document.body.classList.remove('auth-locked');gate.hidden=true;loadFamily();let slot=document.querySelector('.top-actions');if(slot&&!document.getElementById('authUser')){const wrap=document.createElement('div');wrap.className='auth-user';wrap.id='authUser';const label=document.createElement('span');label.textContent=session.user.email||'Аккаунт';const out=document.createElement('button');out.type='button';out.textContent='Выйти';out.onclick=async()=>{out.disabled=true;const {error}=await client.auth.signOut();if(error){say(error.message,'error');out.disabled=false;}};wrap.append(label,out);slot.prepend(wrap);}}
+function lock(){activeFamily=null;showFamily(null);document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
 loginTab.addEventListener('click',()=>setMode('login'));
 signupTab.addEventListener('click',()=>setMode('signup'));
 form.addEventListener('submit',async e=>{e.preventDefault();const mail=email.value.trim();const pass=password.value;if(pass.length<8){say('Пароль должен содержать не менее 8 символов.','error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Входим…':'Создаём аккаунт…';say('');
