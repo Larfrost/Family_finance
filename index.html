@@ -331,12 +331,12 @@ body{background:#f5f7fb;background-image:radial-gradient(ellipse at 10% 0%,#e8ef
   <div class="metric"><div class="label">Долги</div><div class="value expense" id="liabilityTotal">0 ₽</div></div>
   <div class="metric"><div class="label">Чистый капитал</div><div class="value" id="netWorthTotal">0 ₽</div></div>
  </div>
- <form id="assetForm" class="cashflow-form">
+ <form id="assetForm" class="cashflow-form"><input id="assetEditId" type="hidden">
   <label>Что учитываем<input id="assetName" maxlength="80" required placeholder="Например, автомобиль или накопления"></label>
   <label>Категория<select id="assetType"><option value="savings">Накопления</option><option value="property">Недвижимость</option><option value="vehicle">Транспорт</option><option value="deposit">Вклад</option><option value="investment">Инвестиции</option><option value="other">Другое</option></select></label>
   <label>Текущая стоимость, ₽<input id="assetValue" type="number" min="0" step="1000" inputmode="decimal" required placeholder="0"></label>
   <label>Комментарий<input id="assetNote" maxlength="160" placeholder="Необязательно"></label>
-  <button class="btn primary" type="submit">＋ Добавить актив</button>
+  <button class="btn primary" id="assetSubmit" type="submit">＋ Добавить актив</button><button class="btn soft" id="assetCancelEdit" type="button" hidden>Отменить редактирование</button>
  </form>
  <div class="rowtitle" style="margin-top:22px"><h2>Имущество и накопления</h2></div>
  <div id="assetList" class="plan-list"></div>
@@ -438,8 +438,10 @@ function renderCapital(){
  const names={savings:'Накопления',property:'Недвижимость',vehicle:'Транспорт',deposit:'Вклад',investment:'Инвестиции',other:'Другое'};
  $('assetList').innerHTML=assets.length?assets.slice().sort((a,b)=>(b.value||0)-(a.value||0)).map(a=>'<div class="plan-item"><div class="plan-head"><div style="min-width:0"><b>'+esc(a.name)+'</b><div class="plan-meta">'+(names[a.type]||'Другое')+(a.note?' · '+esc(a.note):'')+'</div></div><div class="plan-actions"><b>'+money(a.value)+'</b><button class="mini" data-edit-asset="'+esc(a.id)+'">Изменить</button><button class="mini" data-delete-asset="'+esc(a.id)+'">Удалить</button></div></div></div>').join(''):'<div class="empty">Пока нет активов. Добавьте накопления, имущество или транспорт.</div>';
 }
-$('assetForm').addEventListener('submit',e=>{e.preventDefault();const item={id:makeId(),name:$('assetName').value.trim(),type:$('assetType').value,value:Math.max(0,Number($('assetValue').value)||0),note:$('assetNote').value.trim()};if(!item.name||!item.value)return;data.assets.push(item);save();$('assetForm').reset();renderCapital();});
-$('assetList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-asset]'),del=e.target.closest('[data-delete-asset]');if(del){data.assets=data.assets.filter(a=>a.id!==del.dataset.deleteAsset);save();renderCapital();}if(edit){const a=data.assets.find(x=>x.id===edit.dataset.editAsset);if(!a)return;const name=prompt('Название актива',a.name);if(name===null)return;const value=prompt('Текущая стоимость, ₽',String(a.value));if(value===null)return;const amount=Number(value.replace(',','.'));if(!Number.isFinite(amount)||amount<0){alert('Введите корректную неотрицательную сумму.');return;}const note=prompt('Комментарий (необязательно)',a.note||'');if(note===null)return;a.name=name.trim()||a.name;a.value=amount;a.note=note.trim();save();renderCapital();}});
+function resetAssetForm(){$('assetForm').reset();$('assetEditId').value='';$('assetSubmit').textContent='＋ Добавить актив';$('assetCancelEdit').hidden=true;}
+$('assetForm').addEventListener('submit',e=>{e.preventDefault();const id=$('assetEditId').value,item={id:id||makeId(),name:$('assetName').value.trim(),type:$('assetType').value,value:Math.max(0,Number($('assetValue').value)||0),note:$('assetNote').value.trim()};if(!item.name||!item.value)return;if(id){const index=data.assets.findIndex(a=>a.id===id);if(index>=0)data.assets[index]=item;}else data.assets.push(item);save();resetAssetForm();renderCapital();});
+$('assetCancelEdit').addEventListener('click',resetAssetForm);
+$('assetList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-asset]'),del=e.target.closest('[data-delete-asset]');if(del){data.assets=data.assets.filter(a=>a.id!==del.dataset.deleteAsset);save();renderCapital();}if(edit){const a=data.assets.find(x=>x.id===edit.dataset.editAsset);if(!a)return;$('assetEditId').value=a.id;$('assetName').value=a.name;$('assetType').value=a.type||'other';$('assetValue').value=a.value;$('assetNote').value=a.note||'';$('assetSubmit').textContent='Сохранить изменения';$('assetCancelEdit').hidden=false;$('assetName').focus();$('assetForm').scrollIntoView({behavior:'smooth',block:'center'});}});
 
 function renderPlans(){
  const debts=data.debts||[],goals=data.goals||[];
