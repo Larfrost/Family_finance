@@ -2,7 +2,6 @@
   "appId": "ru.larfrost.familyfinance",
   "appName": "Family Finance",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   }
