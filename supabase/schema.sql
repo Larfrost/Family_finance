@@ -31,7 +31,7 @@ alter table public.family_data enable row level security;
 drop policy if exists "members can read their family space" on public.family_spaces;
 create policy "members can read their family space"
 on public.family_spaces for select to authenticated
-using (exists (select 1 from public.family_members m where m.family_id=id and m.user_id=auth.uid()));
+using (exists (select 1 from public.family_members m where m.family_id=family_spaces.id and m.user_id=auth.uid()));
 
 drop policy if exists "members can read family membership" on public.family_members;
 create policy "members can read family membership"
@@ -41,7 +41,7 @@ using (user_id=auth.uid());
 drop policy if exists "family members can read shared data" on public.family_data;
 create policy "family members can read shared data"
 on public.family_data for select to authenticated
-using (exists (select 1 from public.family_members m where m.family_id=family_id and m.user_id=auth.uid()));
+using (exists (select 1 from public.family_members m where m.family_id=family_data.family_id and m.user_id=auth.uid()));
 
 drop policy if exists "family members can create shared data" on public.family_data;
 create policy "family members can create shared data"
@@ -118,3 +118,17 @@ grant execute on function public.join_family_by_code(text) to authenticated;
 grant select on public.family_spaces to authenticated;
 grant select on public.family_members to authenticated;
 grant select, insert, update on public.family_data to authenticated;
+
+-- Включаем Realtime для уведомлений об изменениях общей семейной записи.
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'family_data'
+  ) then
+    alter publication supabase_realtime add table public.family_data;
+  end if;
+end $$;
