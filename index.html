@@ -543,11 +543,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://revarqzhukrjayvxqvbn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GLyIu08sprZ824oD4w8c-g_lEwiNglc';
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let activeFamily=null, syncTimer=null, syncing=false, familyChannel=null, cloudUpdatedAt=null, localCloudDirty=false, cloudConflict=false, localConflictSnapshot=null, remoteConflictSnapshot=null;
+let activeFamily=null, syncTimer=null, syncing=false, familyChannel=null, cloudUpdatedAt=null, localCloudDirty=false, cloudConflict=false, localConflictSnapshot=null, remoteConflictSnapshot=null, localWriteStamp=null;
 const familyState=document.getElementById('familyState'), familyStatus=document.getElementById('familyStatus');
 const familySetup=document.getElementById('familySetup'), familyConnected=document.getElementById('familyConnected');
 function familyMessage(text,error=false){familyStatus.textContent=text;familyStatus.style.color=error?'#bd4545':'';}
-function showConflictRecovery(){const panel=document.getElementById('syncRecovery');if(panel)panel.hidden=false;}
+function showConflictRecovery(){document.querySelector('[data-view="overview"]')?.click();const panel=document.getElementById('syncRecovery');if(panel)panel.hidden=false;}
 function downloadConflictCopy(value,name){if(!value){document.getElementById('syncRecoveryNote').textContent='Эта версия пока недоступна. Попробуйте обновить данные или экспортировать резервную копию из меню приложения.';return;}const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 document.getElementById('exportLocalConflict').addEventListener('click',()=>downloadConflictCopy(localConflictSnapshot||window.getFamilyLocalData(),'family-budget-local-conflict.json'));
 document.getElementById('exportCloudConflict').addEventListener('click',()=>downloadConflictCopy(remoteConflictSnapshot,'family-budget-cloud-conflict.json'));
@@ -564,7 +564,7 @@ async function loadFamily(){
   client.from('family_data').select('data,updated_at').eq('family_id',membership.family_id).single()
  ]);
  if(familyError||dataError){showFamily(null);familyMessage((familyError||dataError).message,true);return;}
- showFamily(family);cloudUpdatedAt=shared.updated_at;localCloudDirty=false;cloudConflict=false;localConflictSnapshot=null;remoteConflictSnapshot=null;document.getElementById('syncRecovery').hidden=true;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}familyChannel=client.channel('family-data-'+family.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'family_data',filter:'family_id=eq.'+family.id},payload=>{if(!payload.new?.data)return;if(syncing||localCloudDirty){cloudConflict=true;remoteConflictSnapshot=payload.new.data;cloudUpdatedAt=payload.new.updated_at;showConflictRecovery();familyMessage('На другом устройстве уже появились изменения. Выберите безопасный способ восстановления ниже.',true);return;}cloudUpdatedAt=payload.new.updated_at;window.setFamilyLocalData(payload.new.data);familyMessage('Получены обновления от другого участника семьи.');}).subscribe();const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
+ showFamily(family);cloudUpdatedAt=shared.updated_at;localCloudDirty=false;cloudConflict=false;localConflictSnapshot=null;remoteConflictSnapshot=null;document.getElementById('syncRecovery').hidden=true;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}familyChannel=client.channel('family-data-'+family.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'family_data',filter:'family_id=eq.'+family.id},payload=>{if(!payload.new?.data)return;if(payload.new.updated_at===localWriteStamp){cloudUpdatedAt=payload.new.updated_at;return;}if(syncing||localCloudDirty){cloudConflict=true;localConflictSnapshot=localConflictSnapshot||JSON.parse(JSON.stringify(window.getFamilyLocalData()));remoteConflictSnapshot=payload.new.data;cloudUpdatedAt=payload.new.updated_at;showConflictRecovery();familyMessage('На другом устройстве уже появились изменения. Выберите безопасный способ восстановления ниже.',true);return;}cloudUpdatedAt=payload.new.updated_at;window.setFamilyLocalData(payload.new.data);familyMessage('Получены обновления от другого участника семьи.');}).subscribe();const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
  window.setFamilyLocalData(merged);
  familyMessage('Семья подключена. Данные синхронизируются между устройствами после изменений.');
  if(JSON.stringify(merged)!==JSON.stringify(shared.data||{}))await writeCloud(merged);
@@ -577,7 +577,7 @@ async function writeCloud(value){
  try{
   if(!cloudUpdatedAt){const latest=await client.from('family_data').select('updated_at').eq('family_id',activeFamily.id).single();if(latest.error)throw latest.error;cloudUpdatedAt=latest.data.updated_at;}
   const userResult=await client.auth.getUser();if(userResult.error)throw userResult.error;
-  const stamp=new Date().toISOString();
+  const stamp=new Date().toISOString();localWriteStamp=stamp;
   const result=await client.from('family_data').update({data:value,updated_at:stamp,updated_by:userResult.data.user.id}).eq('family_id',activeFamily.id).eq('updated_at',cloudUpdatedAt).select('updated_at').maybeSingle();
   if(result.error)throw result.error;
   if(!result.data){cloudConflict=true;localCloudDirty=true;localConflictSnapshot=JSON.parse(JSON.stringify(value));const latest=await client.from('family_data').select('data,updated_at').eq('family_id',activeFamily.id).single();if(!latest.error&&latest.data){remoteConflictSnapshot=latest.data.data;cloudUpdatedAt=latest.data.updated_at;}showConflictRecovery();familyMessage('Конфликт синхронизации: обе версии сохранены. Скачайте нужные копии и выберите, какую оставить.',true);}
