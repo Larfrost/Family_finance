@@ -141,3 +141,12 @@ GitHub Pages → Deploy from a branch → `main` → `/(root)`.
 - Банковская интеграция пока не подключена. Архитектура, ограничения доступа и этапы проверки описаны в docs/BANKING_INTEGRATION_PLAN.md.
 - Для реальных банковских данных потребуется серверный интеграционный слой, договорённости/допуск к API или проверенный AISP. Секреты и токены не должны находиться в APK или браузере.
 - Текущий workflow создаёт Android-проект в CI на лету; он не подписывает релизный AAB и не является публикацией в Google Play.
+
+
+## Android mobile stability fix (v0.20)
+
+- Prevented horizontal page drift/overscroll on narrow screens.
+- Changed the seven-section mobile navigation from a horizontally scrolling strip to a fixed four-column grid (last row has three items).
+- Restricted accidental pinch zoom through the viewport setting and kept form controls at a mobile-friendly font size.
+- Bumped the service-worker cache to family-finance-v20.
+- A new Android APK build is required because the Android wrapper bundles the web assets at build time.
