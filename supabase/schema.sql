@@ -41,7 +41,7 @@ with check (created_by=auth.uid());
 drop policy if exists "members can read family membership" on public.family_members;
 create policy "members can read family membership"
 on public.family_members for select to authenticated
-using (exists (select 1 from public.family_members mine where mine.family_id=family_id and mine.user_id=auth.uid()));
+using (user_id=auth.uid());
 
 drop policy if exists "creator can add themselves as owner" on public.family_members;
 create policy "creator can add themselves as owner"
