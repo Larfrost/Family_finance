@@ -496,12 +496,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://revarqzhukrjayvxqvbn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GLyIu08sprZ824oD4w8c-g_lEwiNglc';
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let activeFamily=null, syncTimer=null, syncing=false, familyChannel=null;
+let activeFamily=null, syncTimer=null, syncing=false, familyChannel=null, cloudUpdatedAt=null, localCloudDirty=false, cloudConflict=false;
 const familyState=document.getElementById('familyState'), familyStatus=document.getElementById('familyStatus');
 const familySetup=document.getElementById('familySetup'), familyConnected=document.getElementById('familyConnected');
 function familyMessage(text,error=false){familyStatus.textContent=text;familyStatus.style.color=error?'#bd4545':'';}
 function showFamily(family){activeFamily=family;familySetup.style.display=family?'none':'flex';familyConnected.style.display=family?'flex':'none';familyState.textContent=family?'Общее пространство подключено. Записи доступны участникам семьи.':'Создайте общее пространство или присоединитесь по коду приглашения.';if(family){document.getElementById('familyNameLabel').textContent=family.name;document.getElementById('familyCodeLabel').textContent=family.invite_code;}}
-function mergeData(local,remote){const out={...local,...remote};for(const key of ['transactions','debts','goals','bills','assets']){const map=new Map();[...(local[key]||[]),...(remote[key]||[])].forEach(item=>map.set(String(item.id),item));out[key]=[...map.values()];}out.budgets={...(local.budgets||{}),...(remote.budgets||{})};return out;}
+function mergeData(local,remote){const out={...local,...remote};for(const key of ['transactions','debts','goals','bills','assets']){const map=new Map();[...(local[key]||[]),...(remote[key]||[])].forEach(item=>map.set(String(item.id),item));out[key]=[...map.values()];}out.budgets={...(local.budgets||{}),...(remote.budgets||{})};out.monthlyPlans={...(local.monthlyPlans||{}),...(remote.monthlyPlans||{})};out.profile={...(local.profile||{}),...(remote.profile||{})};return out;}
 async function loadFamily(){
  familyMessage('Проверяем семейное пространство…');
  const {data:membership,error:memberError}=await client.from('family_members').select('family_id,role').limit(1).maybeSingle();
@@ -512,7 +512,7 @@ async function loadFamily(){
   client.from('family_data').select('data,updated_at').eq('family_id',membership.family_id).single()
  ]);
  if(familyError||dataError){showFamily(null);familyMessage((familyError||dataError).message,true);return;}
- showFamily(family);if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}familyChannel=client.channel('family-data-'+family.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'family_data',filter:'family_id=eq.'+family.id},payload=>{if(!syncing&&payload.new?.data)window.setFamilyLocalData(payload.new.data);}).subscribe();const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
+ showFamily(family);cloudUpdatedAt=shared.updated_at;localCloudDirty=false;cloudConflict=false;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}familyChannel=client.channel('family-data-'+family.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'family_data',filter:'family_id=eq.'+family.id},payload=>{if(!payload.new?.data)return;if(syncing||localCloudDirty){cloudConflict=true;familyMessage('На другом устройстве уже появились изменения. Ваши несохранённые данные оставлены на этом устройстве; экспортируйте резервную копию перед обновлением.',true);return;}cloudUpdatedAt=payload.new.updated_at;window.setFamilyLocalData(payload.new.data);familyMessage('Получены обновления от другого участника семьи.');}).subscribe();const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
  window.setFamilyLocalData(merged);
  familyMessage('Семья подключена. Данные синхронизируются между устройствами после изменений.');
  if(JSON.stringify(merged)!==JSON.stringify(shared.data||{}))await writeCloud(merged);
@@ -522,11 +522,18 @@ async function writeCloud(value){
  if(!activeFamily)return;
  if(syncing){pendingCloudData=value;return;}
  syncing=true;
- try{const {error}=await client.from('family_data').upsert({family_id:activeFamily.id,data:value,updated_at:new Date().toISOString(),updated_by:(await client.auth.getUser()).data.user.id},{onConflict:'family_id'});if(error)throw error;familyMessage('Синхронизировано с облаком.');}
- catch(err){familyMessage('Не удалось синхронизировать: '+err.message,true);}
+ try{
+  if(!cloudUpdatedAt){const latest=await client.from('family_data').select('updated_at').eq('family_id',activeFamily.id).single();if(latest.error)throw latest.error;cloudUpdatedAt=latest.data.updated_at;}
+  const userResult=await client.auth.getUser();if(userResult.error)throw userResult.error;
+  const stamp=new Date().toISOString();
+  const result=await client.from('family_data').update({data:value,updated_at:stamp,updated_by:userResult.data.user.id}).eq('family_id',activeFamily.id).eq('updated_at',cloudUpdatedAt).select('updated_at').maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data){cloudConflict=true;localCloudDirty=true;familyMessage('Конфликт синхронизации: семейные данные изменились на другом устройстве. Ваши изменения сохранены локально и не перезаписали чужие. Экспортируйте резервную копию перед обновлением страницы.',true);}
+  else{cloudUpdatedAt=result.data.updated_at;localCloudDirty=false;cloudConflict=false;familyMessage('Синхронизировано с облаком.');}
+ }catch(err){localCloudDirty=true;familyMessage('Не удалось синхронизировать: '+err.message+'. Локальная копия остаётся на устройстве.',true);}
  finally{syncing=false;if(pendingCloudData){const latest=pendingCloudData;pendingCloudData=null;writeCloud(latest);}}
 }
-window.familyCloud={queueSave(value){if(!activeFamily)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
+window.familyCloud={queueSave(value){if(!activeFamily)return;localCloudDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
 async function createFamily(){
  const name=document.getElementById('familyName').value.trim()||'Наша семья';
  const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
@@ -562,7 +569,7 @@ function renderSetupStep(){document.querySelectorAll('[data-setup-step]').forEac
 function finishSetup(skip=false){const current=window.getFamilyLocalData?.()||{transactions:[],budgets:{...setupDefaults},debts:[],goals:[],bills:[]};const next={...current,transactions:current.transactions||[],budgets:{...setupDefaults,...(current.budgets||{})},debts:current.debts||[],goals:current.goals||[],bills:current.bills||[]};if(!skip){const val=id=>Math.max(0,Number(document.getElementById(id).value)||0);next.profile={...(next.profile||{}),householdName:document.getElementById('setupFamilyName').value.trim()||'Наша семья',householdSize:Math.min(20,Math.max(1,val('setupMembers')||2)),monthlyIncome:val('setupIncome'),additionalIncome:val('setupExtraIncome'),setupCompletedAt:new Date().toISOString()};document.querySelectorAll('[data-setup-budget]').forEach(input=>{if(input.value.trim()!=='')next.budgets[input.dataset.setupBudget]=Math.max(0,Number(input.value)||0);});const debtName=document.getElementById('setupDebtName').value.trim(),balance=val('setupDebtBalance');if(debtName&&balance>0)next.debts.push({id:'setup-debt-'+Date.now(),name:debtName,balance,rate:val('setupDebtRate'),payment:val('setupDebtPayment')});const goalName=document.getElementById('setupGoalName').value.trim(),target=val('setupGoalTarget');if(goalName&&target>0)next.goals.push({id:'setup-goal-'+Date.now(),name:goalName,target,current:Math.min(target,val('setupGoalCurrent'))});}localStorage.setItem(setupKey(setupUser),'done');window.setFamilyLocalData(next);window.familyCloud?.queueSave(next);document.getElementById('setupBack').classList.remove('open');}
 document.getElementById('setupNext').addEventListener('click',()=>{if(setupStep<2){setupStep++;renderSetupStep();}else finishSetup(false);});document.getElementById('setupBackBtn').addEventListener('click',()=>{if(setupStep>0){setupStep--;renderSetupStep();}});document.getElementById('setupSkip').addEventListener('click',()=>finishSetup(true));document.getElementById('setupForm').addEventListener('submit',e=>e.preventDefault());
 function unlock(session){if(!session)return;document.body.classList.remove('auth-locked');gate.hidden=true;loadFamily().then(()=>showSetup(session.user)).catch(()=>showSetup(session.user));let slot=document.querySelector('.top-actions');if(slot&&!document.getElementById('authUser')){const wrap=document.createElement('div');wrap.className='auth-user';wrap.id='authUser';const label=document.createElement('span');label.textContent=session.user.email||'Аккаунт';const out=document.createElement('button');out.type='button';out.textContent='Выйти';out.onclick=async()=>{out.disabled=true;const {error}=await client.auth.signOut();if(error){say(error.message,'error');out.disabled=false;}};wrap.append(label,out);slot.prepend(wrap);}}
-function lock(){activeFamily=null;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}showFamily(null);document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
+function lock(){activeFamily=null;cloudUpdatedAt=null;localCloudDirty=false;cloudConflict=false;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}showFamily(null);document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
 loginTab.addEventListener('click',()=>setMode('login'));
 signupTab.addEventListener('click',()=>setMode('signup'));
 form.addEventListener('submit',async e=>{e.preventDefault();const mail=email.value.trim();const pass=password.value;if(pass.length<8){say('Пароль должен содержать не менее 8 символов.','error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Входим…':'Создаём аккаунт…';say('');
