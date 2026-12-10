@@ -44,8 +44,44 @@ body{background:radial-gradient(ellipse at 8% 0%,#e6edff 0,transparent 34%),radi
 @media(min-width:801px){.grid{gap:18px}.metric{grid-column:span 3}.planning{grid-column:span 6}.transactions[style*="span 12"]{grid-column:span 12}}
 @media(max-width:800px){.wrap{margin:20px auto}.toolbar h1{font-size:24px}.card{border-radius:16px}}
 @media(max-width:520px){.top{padding:15px 16px}.brand{font-size:18px}.brand:before{width:32px;height:32px}.top-actions{gap:6px}.top-actions .btn{font-size:11px}.wrap{padding:0 13px}.grid{gap:12px}.metric{min-height:116px;padding:16px 13px}.metric .value{font-size:20px;letter-spacing:-.5px}.metric .label{font-size:11px}.metric .hint{font-size:10px}.card{padding:15px}.toolbar{align-items:flex-start}.toolbar h1{font-size:21px}.month{max-width:145px}.rowtitle{align-items:flex-start}.rowtitle h2{max-width:70%}.plan-head{gap:7px}.plan-actions{flex-wrap:wrap;justify-content:flex-end}.mini{font-size:11px;padding:7px 8px}.tx-tools{gap:7px}.tx-tools input{min-width:100%}.tx-tools label{font-size:12px}}
-.main-nav{position:sticky;top:0;z-index:4;display:flex;gap:7px;justify-content:center;padding:11px 16px;background:#ffffffed;border-bottom:1px solid #e7ebf3;backdrop-filter:blur(14px);box-shadow:0 5px 18px #17243a08}.nav-tab{border:0;background:transparent;color:#738097;border-radius:11px;padding:10px 18px;font-weight:700;font-size:13px;white-space:nowrap}.nav-tab.active{background:#eaf0ff;color:#425fd0;box-shadow:inset 0 0 0 1px #dce5ff}[data-page][hidden]{display:none!important}@media(max-width:520px){.main-nav{justify-content:flex-start;overflow-x:auto;padding:8px 12px;gap:4px}.nav-tab{padding:9px 13px;font-size:12px;flex:0 0 auto}}</style></head>
-<body><div class="app">
+.main-nav{position:sticky;top:0;z-index:4;display:flex;gap:7px;justify-content:center;padding:11px 16px;background:#ffffffed;border-bottom:1px solid #e7ebf3;backdrop-filter:blur(14px);box-shadow:0 5px 18px #17243a08}.nav-tab{border:0;background:transparent;color:#738097;border-radius:11px;padding:10px 18px;font-weight:700;font-size:13px;white-space:nowrap}.nav-tab.active{background:#eaf0ff;color:#425fd0;box-shadow:inset 0 0 0 1px #dce5ff}[data-page][hidden]{display:none!important}@media(max-width:520px){.main-nav{justify-content:flex-start;overflow-x:auto;padding:8px 12px;gap:4px}.nav-tab{padding:9px 13px;font-size:12px;flex:0 0 auto}}
+body.auth-locked .app{display:none!important}
+.auth-gate{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 12% 8%,#dfe9ff 0,transparent 36%),radial-gradient(ellipse at 90% 85%,#dff5e9 0,transparent 32%),#f3f5fb}
+body.auth-locked .auth-gate{display:flex}
+.auth-card{width:min(440px,100%);background:#fff;border:1px solid #e6ebf3;border-radius:24px;padding:30px;box-shadow:0 24px 70px #1c31521a}
+.auth-brand{font-size:23px;font-weight:800;letter-spacing:-.6px;color:#1b2b45}
+.auth-sub{color:#748198;font-size:14px;line-height:1.55;margin:8px 0 23px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f4fa;padding:4px;border-radius:12px;margin-bottom:20px}
+.auth-tabs button{border:0;border-radius:9px;padding:10px;background:transparent;color:#738097;font-weight:700}
+.auth-tabs button.active{background:white;color:#405fd0;box-shadow:0 2px 8px #17243a12}
+.auth-field{display:block;margin:14px 0}
+.auth-field span{display:block;font-size:13px;font-weight:650;color:#56647b;margin-bottom:7px}
+.auth-field input{width:100%;border:1px solid #e1e7f0;border-radius:11px;padding:13px 14px;outline:none;color:#17243a;background:#fff}
+.auth-field input:focus{border-color:#8298ef;box-shadow:0 0 0 3px #7189ed20}
+.auth-submit{width:100%;border:0;border-radius:11px;padding:13px;background:linear-gradient(135deg,#5979ed,#4260d2);color:white;font-weight:750;margin-top:8px}
+.auth-message{font-size:13px;line-height:1.5;margin-top:14px;color:#65738a;min-height:20px}
+.auth-message.error{color:#bd4545}.auth-message.success{color:#16865b}
+.auth-privacy{font-size:11px;color:#8994a7;line-height:1.5;margin-top:20px}
+.auth-user{display:flex;align-items:center;gap:10px;color:#dce7f8;font-size:12px}
+.auth-user button{border:1px solid #ffffff40;background:#ffffff14;color:white;border-radius:9px;padding:8px 11px}
+@media(max-width:520px){.auth-card{padding:23px;border-radius:20px}.auth-gate{padding:15px}}
+</style></head>
+<body class="auth-locked">
+<section class="auth-gate" id="authGate" aria-label="Вход в семейный бюджет">
+ <div class="auth-card">
+  <div class="auth-brand">◈ Семейный бюджет</div>
+  <p class="auth-sub">Создайте аккаунт или войдите, чтобы открыть приложение. Для каждого члена семьи будет свой личный вход.</p>
+  <div class="auth-tabs"><button type="button" class="active" id="authLoginTab">Войти</button><button type="button" id="authSignupTab">Регистрация</button></div>
+  <form id="authForm">
+   <label class="auth-field"><span>Электронная почта</span><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label class="auth-field"><span>Пароль</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Не менее 8 символов"></label>
+   <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
+  </form>
+  <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+  <div class="auth-privacy">Пароль обрабатывает Supabase Auth. Не используйте пароль от банка или почты. Сейчас регистрация и вход уже подключены, а совместная облачная синхронизация семейных записей будет следующим отдельным этапом.</div>
+ </div>
+</section>
+<div class="app">
 <header class="top"><div class="brand">◈ Семейный бюджет<small>Понятный контроль денег — шаг за шагом</small></div><div class="top-actions"><button class="btn ghost" id="exportBtn">Экспорт</button><button class="btn ghost" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
 <nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="plans">Планы и долги</button><button class="nav-tab" data-view="payments">Платежи</button></nav>
 <main class="wrap"><div class="toolbar"><h1>Обзор финансов</h1><input class="month" id="month" type="month"></div>
@@ -126,4 +162,41 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-delete-deb
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 render();renderPlans();renderBills();
 document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const view=btn.dataset.view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('[data-page]').forEach(section=>{section.hidden=section.dataset.page!==view;});const titles={overview:'Обзор финансов',operations:'Доходы и расходы',plans:'Планы и долги',payments:'Обязательные платежи'};const h=document.querySelector('.toolbar h1');if(h)h.textContent=titles[view]||'Семейный бюджет';window.scrollTo({top:0,behavior:'smooth'});}));
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://revarqzhukrjayvxqvbn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GLyIu08sprZ824oD4w8c-g_lEwiNglc';
+const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const gate = document.getElementById('authGate');
+const form = document.getElementById('authForm');
+const email = document.getElementById('authEmail');
+const password = document.getElementById('authPassword');
+const submit = document.getElementById('authSubmit');
+const message = document.getElementById('authMessage');
+const loginTab = document.getElementById('authLoginTab');
+const signupTab = document.getElementById('authSignupTab');
+let mode = 'login';
+function say(text,kind=''){message.textContent=text;message.className='auth-message '+kind;}
+function setMode(next){mode=next;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');submit.textContent=mode==='login'?'Войти':'Создать аккаунт';password.autocomplete=mode==='login'?'current-password':'new-password';say('');}
+function unlock(session){if(!session)return;document.body.classList.remove('auth-locked');gate.hidden=true;let slot=document.querySelector('.top-actions');if(slot&&!document.getElementById('authUser')){const wrap=document.createElement('div');wrap.className='auth-user';wrap.id='authUser';const label=document.createElement('span');label.textContent=session.user.email||'Аккаунт';const out=document.createElement('button');out.type='button';out.textContent='Выйти';out.onclick=async()=>{out.disabled=true;const {error}=await client.auth.signOut();if(error){say(error.message,'error');out.disabled=false;}};wrap.append(label,out);slot.prepend(wrap);}}
+function lock(){document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
+loginTab.addEventListener('click',()=>setMode('login'));
+signupTab.addEventListener('click',()=>setMode('signup'));
+form.addEventListener('submit',async e=>{e.preventDefault();const mail=email.value.trim();const pass=password.value;if(pass.length<8){say('Пароль должен содержать не менее 8 символов.','error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Входим…':'Создаём аккаунт…';say('');
+try{
+ let result;
+ if(mode==='signup') result=await client.auth.signUp({email:mail,password:pass});
+ else result=await client.auth.signInWithPassword({email:mail,password:pass});
+ if(result.error)throw result.error;
+ if(result.data.session){unlock(result.data.session);say('Вход выполнен.','success');}
+ else if(mode==='signup){say('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.','success');setMode('login');}
+ else say('Проверьте почту для подтверждения аккаунта.','success');
+}catch(err){say(err.message||'Не удалось выполнить запрос. Попробуйте ещё раз.','error');}
+finally{submit.disabled=false;submit.textContent=mode==='login'?'Войти':'Создать аккаунт';}
+});
+client.auth.onAuthStateChange((_event,session)=>{if(session)unlock(session);else lock();});
+const {data:{session},error}=await client.auth.getSession();
+if(error){lock();say('Не удалось проверить сессию: '+error.message,'error');}
+else if(session)unlock(session);else lock();
 </script></body></html>
