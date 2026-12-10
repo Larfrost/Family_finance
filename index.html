@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><link rel="manifest" href="./app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Семейный бюджет"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Семейный бюджет</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14233b"><link rel="manifest" href="./app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Семейный бюджет"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Семейный бюджет</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#758096;--line:#e8ecf2;--nav:#111b2c;--green:#16865b;--red:#d65353;--blue:#4169e1;--shadow:0 8px 28px #1720330b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.top{background:var(--nav);color:white;padding:22px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:20px;font-weight:750;letter-spacing:-.4px}.brand small{display:block;color:#aab5c7;font-size:12px;font-weight:450;margin-top:2px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.wrap{max-width:1180px;margin:26px auto;padding:0 20px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}.toolbar h1{font-size:25px;margin:0;letter-spacing:-.7px}.month{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;color:var(--ink)}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650}.primary{background:#5275e8;color:#fff}.ghost{background:#ffffff18;color:white;border:1px solid #ffffff25}.soft{background:#edf1ff;color:#385bd0}.danger{background:#fff0f0;color:#bd4545}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:var(--shadow);min-width:0}.metric{grid-column:span 3}.metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:26px;font-weight:760;letter-spacing:-.7px;margin:7px 0 2px}.metric .hint{font-size:12px;color:var(--muted)}.income{color:var(--green)}.expense{color:var(--red)}.section{grid-column:span 7}.side{grid-column:span 5}.card h2{font-size:16px;margin:0 0 15px}.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0 7px}.progress span{display:block;height:100%;background:#6681e9;border-radius:20px}.budget-line{display:flex;justify-content:space-between;gap:10px;font-size:13px}.muted{color:var(--muted)}.transactions{grid-column:span 12}.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}.table td{padding:13px 8px;border-bottom:1px solid var(--line);font-size:14px}.table tr:last-child td{border-bottom:0}.amount{text-align:right;font-weight:700;white-space:nowrap}.tag{display:inline-block;background:#f0f3f8;color:#59657a;border-radius:7px;padding:4px 8px;font-size:12px}.empty{text-align:center;padding:35px 10px;color:var(--muted)}.rowtitle{display:flex;justify-content:space-between;align-items:center;gap:10px}.mobile-list{display:none}.footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}.modal-back{position:fixed;inset:0;background:#10182788;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.open{display:flex}.modal{width:min(440px,100%);background:white;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 17px}.field{display:block;margin:12px 0}.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}.types{display:flex;gap:8px}.types button{flex:1}.types .selected{background:#e8edff;color:#3459d4;border:1px solid #cbd6ff}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
@@ -122,6 +122,97 @@ body{background:#f5f7fb;background-image:radial-gradient(ellipse at 10% 0%,#e8ef
 
 /* Keep the overview focused: the hero replaces duplicated KPI tiles */
 .grid>.metric{display:none!important}
+
+/* Smartphone-first navigation, controls and sheets */
+@media(max-width:700px){
+ html{scroll-padding-top:12px;scroll-padding-bottom:100px}
+ body{font-size:14px;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+ .top{padding:12px 14px;min-height:58px;gap:8px}
+ .brand{font-size:16px;gap:8px;white-space:nowrap}
+ .brand:before{width:29px;height:29px;border-radius:9px}
+ .brand small{display:none}
+ .top-actions{gap:5px;flex-wrap:nowrap}
+ .top-actions .btn{min-height:36px;padding:7px 9px;font-size:11px;border-radius:9px}
+ .main-nav{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;justify-content:stretch;min-height:calc(68px + env(safe-area-inset-bottom));padding:6px 7px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e4e9f2;border-bottom:0;box-shadow:0 -8px 26px rgba(20,35,59,.10);backdrop-filter:blur(18px);overflow:visible
+ }
+ .nav-tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:54px;padding:5px 2px;border-radius:11px;font-size:10px;line-height:1.15;font-weight:750;white-space:normal;overflow-wrap:anywhere}
+ .nav-tab:before{display:block;font-size:18px;line-height:1.1;font-weight:500;color:#78869e}
+ .nav-tab:nth-child(1):before{content:"⌂"}
+ .nav-tab:nth-child(2):before{content:"↕"}
+ .nav-tab:nth-child(3):before{content:"◎"}
+ .nav-tab:nth-child(4):before{content:"▤"}
+ .nav-tab.active{background:#edf2ff;color:#405fd0}
+ .nav-tab.active:before{color:#405fd0}
+ .wrap{width:100%;margin:15px auto 0;padding:0 12px 170px}
+ .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:13px}
+ .toolbar h1{font-size:21px;line-height:1.2;letter-spacing:-.55px}
+ .toolbar-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:8px}
+ .toolbar-actions .month{width:100%;max-width:none;min-height:44px;font-size:16px;border-radius:12px}
+ #quickAddBtn{position:fixed;z-index:35;left:13px;right:13px;bottom:calc(77px + env(safe-area-inset-bottom));width:calc(100% - 26px);min-height:50px;border-radius:15px;font-size:15px;box-shadow:0 9px 24px rgba(66,96,210,.32);justify-content:center}
+ .family-panel{margin-bottom:12px;border-radius:14px}
+ .family-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .family-actions input{width:100%;min-height:44px;grid-column:span 2;font-size:16px}
+ .family-actions button{min-height:44px}
+ .family-connected{align-items:flex-start}
+ .family-connected .family-code{max-width:100%;overflow-wrap:anywhere}
+ .dashboard-hero{margin-bottom:11px;padding:18px 16px;border-radius:16px;gap:13px}
+ .hero-title{font-size:18px}
+ .hero-balance{font-size:32px;overflow-wrap:anywhere}
+ .hero-side{padding-top:12px}
+ .hero-stat{font-size:11px}
+ .hero-stat b{font-size:13px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .grid>.metric{display:none!important}
+ .grid>.card,.section,.side,.planning,.recent-card,.transactions{grid-column:1/-1;width:100%;min-width:0}
+ .card{padding:15px;border-radius:15px}
+ .card h2{font-size:15px}
+ .rowtitle{align-items:center}
+ .rowtitle .btn,.card>.btn{min-height:40px}
+ .plan-item{padding:12px}
+ .plan-head{align-items:flex-start;flex-wrap:wrap}
+ .plan-head>div:first-child{min-width:0;flex:1}
+ .plan-actions{max-width:100%;flex-wrap:wrap}
+ .mini,.action-btn{min-height:36px;padding:8px 10px;font-size:12px}
+ .tx-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .tx-tools input{grid-column:1/-1;width:100%;min-height:44px;font-size:16px}
+ .tx-tools select{width:100%;min-height:44px;font-size:14px}
+ .mobile-list{display:block}
+ .mobile-item{padding:14px 0;gap:8px}
+ .mobile-item strong{font-size:14px}
+ .mobile-item small{font-size:11px}
+ .mobile-item .actions{display:flex;gap:6px;flex-wrap:wrap}
+ .table-wrap{display:none}
+ .empty{padding:22px 10px;font-size:13px}
+ .recent-item{padding:12px 0}
+ .recent-info b{font-size:13px}
+ .recent-amount{font-size:13px}
+ .footer{padding:18px 14px 24px;font-size:10px}
+ .modal-back{align-items:flex-end;justify-content:center;padding:0}
+ .modal{width:100%;max-width:none;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:23px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #10182720}
+ .modal h2{font-size:19px}
+ .field{margin:14px 0}
+ .field input,.field select{min-height:48px;padding:12px 13px;font-size:16px;border-radius:12px}
+ .types button{min-height:44px}
+ .modal-actions{position:sticky;bottom:-20px;background:#fff;padding:12px 0 calc(3px + env(safe-area-inset-bottom));margin-top:15px}
+ .modal-actions .btn{min-height:46px;flex:1}
+ .setup-back{align-items:flex-end;padding:0}
+ .setup-card{width:100%;max-width:none;max-height:94dvh;border-radius:22px 22px 0 0;padding:21px 17px calc(20px + env(safe-area-inset-bottom))}
+ .setup-field input,.setup-field select{min-height:46px;font-size:16px}
+ .setup-actions{position:sticky;bottom:-20px;background:#fff;padding:10px 0 calc(4px + env(safe-area-inset-bottom))}
+ .setup-actions .btn{min-height:44px}
+ .auth-gate{padding:14px}
+ .auth-card{width:100%;max-width:440px;padding:22px 18px}
+ .auth-field input{min-height:48px;font-size:16px}
+ .auth-submit{min-height:48px}
+}
+@media(min-width:521px) and (max-width:700px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid>.card,.section,.side,.planning,.recent-card,.transactions{grid-column:span 2}
+ .dashboard-hero{grid-template-columns:1fr 1fr}
+ .hero-side{border-left:1px solid #ffffff20;border-top:0;padding:0 0 0 17px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head>
 <body class="auth-locked">
 <section class="auth-gate" id="authGate" aria-label="Вход в семейный бюджет">
@@ -140,7 +231,7 @@ body{background:#f5f7fb;background-image:radial-gradient(ellipse at 10% 0%,#e8ef
 </section>
 <div class="app">
 <header class="top"><div class="brand">◈ Семейный бюджет<small>Понятный контроль денег — шаг за шагом</small></div><div class="top-actions"><button class="btn ghost" id="exportBtn">Экспорт</button><button class="btn ghost" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
-<nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="plans">Планы и долги</button><button class="nav-tab" data-view="payments">Платежи</button></nav>
+<nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="plans" aria-label="Планы и долги">Планы</button><button class="nav-tab" data-view="payments">Платежи</button></nav>
 <main class="wrap"><div class="toolbar"><h1>Обзор финансов</h1><div class="toolbar-actions"><button class="btn primary" id="quickAddBtn" type="button">＋ Добавить операцию</button><input class="month" id="month" type="month"></div></div>
 <section class="family-panel" id="familyPanel" data-page="overview">
  <div class="family-top"><div><div class="family-title">👨‍👩‍👧 Семейный доступ</div><div class="family-state" id="familyState">Создайте общее пространство или присоединитесь по коду приглашения.</div></div></div>
