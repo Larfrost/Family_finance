@@ -284,12 +284,14 @@ async function loadFamily(){
  familyMessage('Семья подключена. Данные синхронизируются между устройствами после изменений.');
  if(JSON.stringify(merged)!==JSON.stringify(shared.data||{}))await writeCloud(merged);
 }
+let pendingCloudData=null;
 async function writeCloud(value){
- if(!activeFamily||syncing)return;
+ if(!activeFamily)return;
+ if(syncing){pendingCloudData=value;return;}
  syncing=true;
  try{const {error}=await client.from('family_data').upsert({family_id:activeFamily.id,data:value,updated_at:new Date().toISOString(),updated_by:(await client.auth.getUser()).data.user.id},{onConflict:'family_id'});if(error)throw error;familyMessage('Синхронизировано с облаком.');}
  catch(err){familyMessage('Не удалось синхронизировать: '+err.message,true);}
- finally{syncing=false;}
+ finally{syncing=false;if(pendingCloudData){const latest=pendingCloudData;pendingCloudData=null;writeCloud(latest);}}
 }
 window.familyCloud={queueSave(value){if(!activeFamily)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
 async function createFamily(){
