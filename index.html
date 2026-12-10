@@ -10,6 +10,40 @@
 @media(max-width:520px){.metric{grid-column:span 6;padding:15px}.metric .value{font-size:21px}.card{padding:15px}.table-wrap{display:none}.mobile-list{display:block}.mobile-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}.mobile-item:last-child{border:0}.mobile-item strong{display:block;font-size:14px}.mobile-item small{color:var(--muted)}.top{align-items:flex-start}.top-actions .btn{padding:8px 10px;font-size:12px}}
 
 .planning{grid-column:span 6}.plan-list{display:flex;flex-direction:column;gap:12px}.plan-item{border:1px solid var(--line);border-radius:12px;padding:12px}.plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.plan-head b{font-size:14px}.plan-meta{font-size:12px;color:var(--muted);margin-top:4px}.plan-actions{display:flex;gap:6px;align-items:center}.mini{border:0;background:#f0f3f8;color:#59657a;border-radius:8px;padding:6px 9px;font-size:12px}.plan-total{font-weight:750;font-size:19px;margin:6px 0}.plan-form-note{font-size:12px;color:var(--muted);margin:10px 0 0}.tx-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tx-tools input,.tx-tools select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}.tx-tools input{flex:1;min-width:150px}.actions{display:flex;gap:5px;justify-content:flex-end}.action-btn{border:0;border-radius:7px;padding:6px 8px;background:#f0f3f8;color:#59657a;font-size:12px}.table td:last-child{white-space:nowrap}
+
+/* Visual refresh */
+:root{--bg:#f3f5fb;--card:#fff;--ink:#17243a;--muted:#748198;--line:#e7ebf3;--nav:#17243a;--green:#13845d;--red:#d65361;--blue:#526fe5;--shadow:0 12px 34px rgba(29,43,72,.07)}
+body{background:radial-gradient(ellipse at 8% 0%,#e6edff 0,transparent 34%),radial-gradient(ellipse at 95% 15%,#e5f7ef 0,transparent 27%),var(--bg);color:var(--ink)}
+.top{background:linear-gradient(112deg,#17243a 0%,#263d63 58%,#315b70 100%);padding-top:25px;padding-bottom:25px;box-shadow:0 8px 24px #17243a20}
+.brand{font-size:21px;display:flex;align-items:center;gap:10px}.brand:before{content:"";width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#8de0bd,#55a8e8);box-shadow:inset 0 1px 2px #ffffff80}
+.brand small{letter-spacing:.1px}
+.wrap{margin:30px auto 42px}.toolbar{margin-bottom:22px}.toolbar h1{font-size:28px;font-weight:780}.month{padding:11px 14px;border-radius:12px;box-shadow:0 3px 12px #17243a0a}
+.card{border:1px solid #e8edf5;border-radius:19px;padding:21px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+.card h2{font-size:16px;font-weight:760;letter-spacing:-.2px}
+.metric{position:relative;overflow:hidden;padding:20px 20px 18px;min-height:132px}
+.metric:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--accent,#6681e9)}
+.metric:nth-child(1){--accent:#16a477;background:linear-gradient(145deg,#fff,#f0fbf6)}
+.metric:nth-child(2){--accent:#e16a70;background:linear-gradient(145deg,#fff,#fff3f3)}
+.metric:nth-child(3){--accent:#5976e8;background:linear-gradient(145deg,#fff,#f1f4ff)}
+.metric:nth-child(4){--accent:#d39a43;background:linear-gradient(145deg,#fff,#fff9ed)}
+.metric .label{font-weight:650;color:#68758b}.metric .value{font-size:27px;margin:12px 0 4px}.metric .hint{font-size:12px}
+.section{background:linear-gradient(150deg,#fff 0%,#fbfcff 100%)}
+.side{background:linear-gradient(150deg,#fff 0%,#f4f7ff 100%)}
+.btn{border-radius:11px;transition:filter .15s,transform .15s}.btn:hover,.mini:hover,.action-btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#5979ed,#4260d2);box-shadow:0 5px 13px #526fe533}.soft{background:#edf1ff;color:#425fd0}
+.plan-item{border-color:#e8edf5;background:linear-gradient(120deg,#fff,#fbfcff);border-radius:14px;padding:14px}
+.plan-item:nth-child(3n+2){background:linear-gradient(120deg,#fff,#f4f8ff)}
+.plan-total{font-size:21px;color:#243b63}
+.progress{height:8px;background:#edf1f7}.progress span{background:linear-gradient(90deg,#7a91f1,#526fe5)}
+.tx-tools{align-items:end;margin:12px 0 15px}.tx-tools input,.tx-tools select{border-color:#e2e8f1;border-radius:11px;padding:11px 12px;outline:none}.tx-tools input:focus,.tx-tools select:focus,.field input:focus,.field select:focus{border-color:#8298ef;box-shadow:0 0 0 3px #7189ed20}
+.table th{text-transform:uppercase;letter-spacing:.045em;font-size:10px}.table td{padding:14px 9px}.table tbody tr:hover{background:#f8faff}
+.tag{background:#eef2ff;color:#5266bd;border-radius:8px;font-weight:650}
+.mini,.action-btn{border-radius:9px;padding:8px 10px}.empty{border:1px dashed #dfe5ef;border-radius:13px;background:#fafbfe;padding:27px 12px}
+.modal{border:1px solid #e8edf5;border-radius:22px}.modal-back{backdrop-filter:blur(5px)}
+.footer{padding:30px 20px}
+@media(min-width:801px){.grid{gap:18px}.metric{grid-column:span 3}.planning{grid-column:span 6}.transactions[style*="span 12"]{grid-column:span 12}}
+@media(max-width:800px){.wrap{margin:20px auto}.toolbar h1{font-size:24px}.card{border-radius:16px}}
+@media(max-width:520px){.top{padding:15px 16px}.brand{font-size:18px}.brand:before{width:32px;height:32px}.top-actions{gap:6px}.top-actions .btn{font-size:11px}.wrap{padding:0 13px}.grid{gap:12px}.metric{min-height:116px;padding:16px 13px}.metric .value{font-size:20px;letter-spacing:-.5px}.metric .label{font-size:11px}.metric .hint{font-size:10px}.card{padding:15px}.toolbar{align-items:flex-start}.toolbar h1{font-size:21px}.month{max-width:145px}.rowtitle{align-items:flex-start}.rowtitle h2{max-width:70%}.plan-head{gap:7px}.plan-actions{flex-wrap:wrap;justify-content:flex-end}.mini{font-size:11px;padding:7px 8px}.tx-tools{gap:7px}.tx-tools input{min-width:100%}.tx-tools label{font-size:12px}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand">◈ Семейный бюджет<small>Понятный контроль денег — шаг за шагом</small></div><div class="top-actions"><button class="btn ghost" id="exportBtn">Экспорт</button><button class="btn ghost" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
