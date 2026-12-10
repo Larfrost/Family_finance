@@ -46,12 +46,12 @@ using (exists (select 1 from public.family_members m where m.family_id=family_da
 drop policy if exists "family members can create shared data" on public.family_data;
 create policy "family members can create shared data"
 on public.family_data for insert to authenticated
-with check (exists (select 1 from public.family_members m where m.family_id=family_id and m.user_id=auth.uid()));
+with check (exists (select 1 from public.family_members m where m.family_id=family_data.family_id and m.user_id=auth.uid()));
 
 drop policy if exists "family members can update shared data" on public.family_data;
 create policy "family members can update shared data"
 on public.family_data for update to authenticated
-using (exists (select 1 from public.family_members m where m.family_id=family_id and m.user_id=auth.uid()))
+using (exists (select 1 from public.family_members m where m.family_id=family_data.family_id and m.user_id=auth.uid()))
 with check (exists (select 1 from public.family_members m where m.family_id=family_id and m.user_id=auth.uid()));
 
 create or replace function public.create_family_space(p_name text, p_code text, p_data jsonb)
