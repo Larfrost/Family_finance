@@ -190,7 +190,7 @@ try{
  else result=await client.auth.signInWithPassword({email:mail,password:pass});
  if(result.error)throw result.error;
  if(result.data.session){unlock(result.data.session);say('Вход выполнен.','success');}
- else if(mode==='signup){say('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.','success');setMode('login');}
+ else if(mode==='signup'){setMode('login');say('Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.','success');}
  else say('Проверьте почту для подтверждения аккаунта.','success');
 }catch(err){say(err.message||'Не удалось выполнить запрос. Попробуйте ещё раз.','error');}
 finally{submit.disabled=false;submit.textContent=mode==='login'?'Войти':'Создать аккаунт';}
