@@ -50,7 +50,7 @@ $('budgetCancel').onclick=()=>$('budgetModal').classList.remove('open');
 $('budgetForm').onsubmit=e=>{e.preventDefault();document.querySelectorAll('[data-budget]').forEach(i=>data.budgets[i.dataset.budget]=Math.max(0,Number(i.value)||0));save();$('budgetModal').classList.remove('open');render();};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='family-budget-backup.json';a.click();URL.revokeObjectURL(a.href);};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.transactions)||typeof d.budgets!=='object')throw Error();data=d;save();render();alert('Резервная копия загружена.');}catch{alert('Не удалось прочитать файл. Проверьте, что это резервная копия семейного бюджета.');}e.target.value='';};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.transactions)||typeof d.budgets!=='object')throw Error();data=d;data.debts=data.debts||[];data.goals=data.goals||[];data.bills=data.bills||[];data.budgets=data.budgets||defaultBudgets;save();render();renderPlans();renderBills();alert('Резервная копия загружена.');}catch{alert('Не удалось прочитать файл. Проверьте, что это резервная копия семейного бюджета.');}e.target.value='';};
 
 function renderBills(){
  const month=$('month').value,items=(data.bills||[]).slice().sort((a,b)=>a.day-b.day);
