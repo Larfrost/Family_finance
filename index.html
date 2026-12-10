@@ -667,7 +667,9 @@ async function writeCloud(value){
  }catch(err){localCloudDirty=true;familyMessage('Не удалось синхронизировать: '+err.message+'. Локальная копия остаётся на устройстве.',true);}
  finally{syncing=false;if(pendingCloudData){const latest=pendingCloudData;pendingCloudData=null;if(cloudConflict){localConflictSnapshot=JSON.parse(JSON.stringify(latest));}else writeCloud(latest);}}
 }
-window.familyCloud={queueSave(value){if(!activeFamily)return;localCloudDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
+window.familyCloud={queueSave(value){if(!activeFamily)return;localCloudDirty=true;clearTimeout(syncTimer);if(!navigator.onLine){familyMessage('Нет интернета. Изменения сохранены на устройстве и ждут синхронизации.');return;}syncTimer=setTimeout(()=>writeCloud(value),650);}};
+window.addEventListener('online',()=>{if(activeFamily&&!cloudConflict&&localCloudDirty){clearTimeout(syncTimer);familyMessage('Соединение восстановлено. Отправляем сохранённые изменения…');writeCloud(window.getFamilyLocalData());}});
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeFamily&&!cloudConflict&&localCloudDirty&&navigator.onLine){clearTimeout(syncTimer);writeCloud(window.getFamilyLocalData());}});
 async function createFamily(){
  const name=document.getElementById('familyName').value.trim()||'Наша семья';
  const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
