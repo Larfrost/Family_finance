@@ -515,25 +515,29 @@ function renderBills(){
 }
 $('addBill').onclick=()=>openRecordModal('bill');
 document.addEventListener('click',e=>{const toggle=e.target.closest('[data-toggle-bill]'),del=e.target.closest('[data-delete-bill]'),edit=e.target.closest('[data-edit-bill]');if(edit){const item=data.bills.find(x=>x.id===edit.dataset.editBill);if(item)openRecordModal('bill',item);}if(toggle){const b=data.bills.find(x=>x.id===toggle.dataset.toggleBill);if(b){b.paidMonths=b.paidMonths||[];const m=$('month').value;b.paidMonths=b.paidMonths.includes(m)?b.paidMonths.filter(x=>x!==m):[...b.paidMonths,m];save();renderBills();}}if(del&&confirm('Удалить регулярный платёж?')){data.bills=data.bills.filter(x=>x.id!==del.dataset.deleteBill);save();renderBills();}});
+function simulateDebtPlan(input,extra,strategy){
+ const rows=input.map(d=>({name:d.name,balance:Math.max(0,Number(d.balance)||0),rate:Math.max(0,Number(d.rate)||0),payment:Math.max(0,Number(d.payment)||0),interest:0}));
+ const regularBudget=rows.reduce((n,d)=>n+d.payment,0),monthlyBudget=regularBudget+Math.max(0,extra);let month=0,totalInterest=0,stuck=false;
+ while(rows.some(d=>d.balance>.005)&&month<600){
+  month++;let interestThis=0;
+  rows.forEach(d=>{if(d.balance<=.005)return;const interest=d.balance*d.rate/1200;d.balance+=interest;d.interest+=interest;interestThis+=interest;});
+  let paid=0;
+  rows.forEach(d=>{if(d.balance<=.005)return;const amount=Math.min(d.balance,d.payment);d.balance-=amount;paid+=amount;});
+  let pool=Math.max(0,monthlyBudget-paid);
+  const order=rows.filter(d=>d.balance>.005).sort((a,b)=>strategy==='avalanche'?(b.rate-a.rate||a.balance-b.balance):(a.balance-b.balance||b.rate-a.rate));
+  for(const d of order){if(pool<=.005)break;const amount=Math.min(d.balance,pool);d.balance-=amount;pool-=amount;}
+  totalInterest+=interestThis;
+  if(rows.some(d=>d.balance>.005)&&monthlyBudget<=interestThis+.005){stuck=true;break;}
+ }
+ return {rows,month,totalInterest,completed:rows.every(d=>d.balance<=.005),stuck:stuck||month>=600&&!rows.every(d=>d.balance<=.005),initialBalance:input.reduce((n,d)=>n+(Number(d.balance)||0),0),monthlyBudget};
+}
 function calculateDebtPlan(){
  const debts=(data.debts||[]).filter(d=>Number(d.balance)>0).map(d=>({name:d.name,balance:Number(d.balance),rate:Number(d.rate)||0,payment:Number(d.payment)||0}));
- const extra=Number($('extraDebt').value)||0,strategy=$('debtStrategy').value;
+ const extra=Math.max(0,Number($('extraDebt').value)||0),strategy=$('debtStrategy').value;
  if(!debts.length){$('debtPlan').innerHTML='<div class="empty">Сначала добавьте хотя бы один долг.</div>';return;}
- if(debts.some(d=>d.payment<=0)){ $('debtPlan').innerHTML='<div class="empty">Для каждого долга укажите обязательный ежемесячный платёж больше нуля. Иначе нельзя корректно рассчитать срок.</div>';return;}
- const rows=debts.map(d=>({...d,interest:0,months:0}));let month=0,totalInterest=0,stuck=false;
- while(rows.some(d=>d.balance>0.005)&&month<600){
-  month++;let interestThis=0;
-  rows.forEach(d=>{if(d.balance<=0.005)return;const interest=d.balance*(d.rate/100)/12;d.balance+=interest;d.interest+=interest;interestThis+=interest;});
-  let pool=extra;
-  rows.forEach(d=>{if(d.balance<=0.005)return;const pay=Math.min(d.balance,d.payment);d.balance-=pay;});
-  const order=rows.filter(d=>d.balance>0.005).sort((a,b)=>strategy==='avalanche'?(b.rate-a.rate):(a.balance-b.balance));
-  for(const d of order){if(pool<=0)break;const p=Math.min(d.balance,pool);d.balance-=p;pool-=p;}
-  totalInterest+=interestThis;
-  if(rows.some(d=>d.balance>0.005)&&rows.every(d=>d.payment<=d.balance*(d.rate/100)/12+0.001)&&extra<=0){stuck=true;break;}
- }
- const completed=rows.every(d=>d.balance<=0.005);
- const totalBase=debts.reduce((n,d)=>n+d.balance,0);
- $('debtPlan').innerHTML='<div class="plan-item"><b>'+(strategy==='avalanche'?'Стратегия «Лавина»':'Стратегия «Снежный ком»')+'</b><div class="plan-total">'+(completed?'Ориентировочно '+month+' мес.':'План не закрывает долги')+'</div><div class="plan-meta">Начальный долг '+money(totalBase)+' · Проценты за весь период '+money(totalInterest)+' · Доплата '+money(extra)+'/мес.</div></div>'+rows.map(d=>'<div class="plan-item"><div class="plan-head"><div><b>'+esc(d.name)+'</b><div class="plan-meta">'+d.rate.toLocaleString('ru-RU')+'% годовых · обязательный платёж '+money(d.payment)+'</div></div><div style="text-align:right"><b>'+money(d.interest)+'</b><div class="plan-meta">процентов</div></div></div></div>').join('')+(stuck?'<div class="plan-meta">Внимание: платёж не покрывает начисляемые проценты по одному или нескольким долгам. Увеличьте платёж или уточните условия кредита.</div>':'')+(!completed&&!stuck?'<div class="plan-meta">Расчёт превысил 600 месяцев. Проверьте суммы, ставки и платежи.</div>':'');
+ if(debts.some(d=>d.payment<=0)){$('debtPlan').innerHTML='<div class="empty">Для каждого долга укажите обязательный ежемесячный платёж больше нуля. Иначе нельзя корректно рассчитать срок.</div>';return;}
+ const result=simulateDebtPlan(debts,extra,strategy),rows=result.rows;
+ $('debtPlan').innerHTML='<div class="plan-item"><b>'+(strategy==='avalanche'?'Стратегия «Лавина»':'Стратегия «Снежный ком»')+'</b><div class="plan-total">'+(result.completed?'Ориентировочно '+result.month+' мес.':'План не закрывает долги')+'</div><div class="plan-meta">Начальный долг '+money(result.initialBalance)+' · Проценты за весь период '+money(result.totalInterest)+' · Общий бюджет платежей '+money(result.monthlyBudget)+'/мес.</div></div>'+rows.map(d=>'<div class="plan-item"><div class="plan-head"><div><b>'+esc(d.name)+'</b><div class="plan-meta">'+d.rate.toLocaleString('ru-RU')+'% годовых · обязательный платёж '+money(d.payment)+'</div></div><div style="text-align:right"><b>'+money(d.interest)+'</b><div class="plan-meta">процентов</div></div></div></div>').join('')+(result.stuck?'<div class="plan-meta">Внимание: общий платёж не покрывает начисляемые проценты. Увеличьте платёж или уточните условия кредита.</div>':'')+(!result.completed&&!result.stuck?'<div class="plan-meta">Расчёт превысил 600 месяцев. Проверьте суммы, ставки и платежи.</div>':'')+'<div class="plan-meta">После закрытия одного долга его платёж автоматически направляется на следующий. Расчёт приблизительный, не банковский график.</div>';
 }
 $('calcDebt').onclick=calculateDebtPlan;
 
@@ -607,7 +611,7 @@ function renderScenarios(){
  const debts=(data.debts||[]).filter(d=>Number(d.balance)>0).map(d=>({name:d.name,balance:Number(d.balance),rate:Math.max(0,Number(d.rate)||0),payment:Math.max(0,Number(d.payment)||0)}));const extra=Math.max(0,Number($('scenarioDebtExtra').value)||0),strategy=$('scenarioDebtStrategy').value;
  if(!debts.length){$('scenarioDebtMonths').textContent='Нет активных долгов';$('scenarioDebtInterest').textContent='Добавьте долг в разделе «Планы»';}
  else if(debts.some(d=>d.payment<=0)){$('scenarioDebtMonths').textContent='Нужны платежи';$('scenarioDebtInterest').textContent='Укажите обязательный платёж для каждого долга';}
- else{let rows=debts.map(d=>({...d,interest:0})),month=0,totalInterest=0,stuck=false;while(rows.some(d=>d.balance>.01)&&month<600){month++;rows.forEach(d=>{if(d.balance<=.01)return;const interest=d.balance*d.rate/1200;d.balance+=interest;d.interest+=interest;totalInterest+=interest;});rows.forEach(d=>{if(d.balance<=.01)return;d.balance=Math.max(0,d.balance-Math.min(d.balance,d.payment));});let pool=extra;const order=rows.filter(d=>d.balance>.01).sort((a,b)=>strategy==='avalanche'?(b.rate-a.rate):(a.balance-b.balance));for(const d of order){if(pool<=0)break;const p=Math.min(d.balance,pool);d.balance-=p;pool-=p;}if(rows.some(d=>d.balance>.01)&&rows.every(d=>d.balance>.01&&d.payment<=d.balance*d.rate/1200+.01)&&extra<=.01){stuck=true;break;}}if(stuck||month>=600){$('scenarioDebtMonths').textContent='Не закрывается';$('scenarioDebtInterest').textContent='Платежи не покрывают проценты. Проверьте суммы и ставки.';}else{$('scenarioDebtMonths').textContent=month+' мес.';$('scenarioDebtInterest').textContent='Оценка процентов за весь срок: '+money(totalInterest);}}
+ else{const result=simulateDebtPlan(debts,extra,strategy);if(!result.completed){$('scenarioDebtMonths').textContent='Не закрывается';$('scenarioDebtInterest').textContent='Общий платёж не покрывает проценты или расчёт превышает 600 месяцев.';}else{$('scenarioDebtMonths').textContent=result.month+' мес.';$('scenarioDebtInterest').textContent='Оценка процентов за весь срок: '+money(result.totalInterest)+' · с переносом платежей закрытых долгов.';}}
  const selected=$('month').value,base=new Date(selected+'-01T12:00:00'),periods=[];for(let n=2;n>=0;n--){const d=new Date(base.getFullYear(),base.getMonth()-n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=data.transactions.filter(t=>(t.date||'').startsWith(key));if(tx.length){periods.push({income:tx.filter(t=>t.type==='income').reduce((a,t)=>a+(Number(t.amount)||0),0),expense:tx.filter(t=>t.type==='expense').reduce((a,t)=>a+(Number(t.amount)||0),0)});}}
  if(!periods.length){$('scenarioAvgIncome').textContent='Нет данных';$('scenarioAvgExpense').textContent='Нет данных';$('scenarioAvgFree').textContent='—';$('scenarioCashHint').textContent='Добавьте операции, чтобы увидеть средний денежный поток.';}
  else{const ai=periods.reduce((a,x)=>a+x.income,0)/periods.length,ae=periods.reduce((a,x)=>a+x.expense,0)/periods.length,free=ai-ae;$('scenarioAvgIncome').textContent=money(ai);$('scenarioAvgExpense').textContent=money(ae);$('scenarioAvgFree').textContent=money(free);$('scenarioAvgFree').style.color=free<0?'#d65353':'#16865b';$('scenarioCashHint').textContent='Среднее по '+periods.length+' месяцам с операциями. Разница не учитывает отдельные взносы в накопления и будущие изменения расходов.';}
