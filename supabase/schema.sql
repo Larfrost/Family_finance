@@ -95,6 +95,9 @@ begin
   if auth.uid() is null then
     raise exception 'Необходимо войти в аккаунт';
   end if;
+  if exists (select 1 from public.family_members where user_id=auth.uid()) then
+    raise exception 'Этот аккаунт уже состоит в семье';
+  end if;
 
   select id into target_family
   from public.family_spaces
