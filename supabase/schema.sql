@@ -59,7 +59,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   new_family uuid;
 begin
@@ -78,7 +78,7 @@ begin
   values (new_family,coalesce(p_data,'{}'::jsonb),auth.uid());
   return new_family;
 end;
-$;
+$$;
 
 revoke all on function public.create_family_space(text,text,jsonb) from public;
 grant execute on function public.create_family_space(text,text,jsonb) to authenticated;
