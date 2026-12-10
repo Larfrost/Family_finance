@@ -583,7 +583,7 @@ async function writeCloud(value){
   if(!result.data){cloudConflict=true;localCloudDirty=true;localConflictSnapshot=JSON.parse(JSON.stringify(value));const latest=await client.from('family_data').select('data,updated_at').eq('family_id',activeFamily.id).single();if(!latest.error&&latest.data){remoteConflictSnapshot=latest.data.data;cloudUpdatedAt=latest.data.updated_at;}showConflictRecovery();familyMessage('Конфликт синхронизации: обе версии сохранены. Скачайте нужные копии и выберите, какую оставить.',true);}
   else{cloudUpdatedAt=result.data.updated_at;localCloudDirty=false;cloudConflict=false;localConflictSnapshot=null;remoteConflictSnapshot=null;document.getElementById('syncRecovery').hidden=true;familyMessage('Синхронизировано с облаком.');}
  }catch(err){localCloudDirty=true;familyMessage('Не удалось синхронизировать: '+err.message+'. Локальная копия остаётся на устройстве.',true);}
- finally{syncing=false;if(pendingCloudData){const latest=pendingCloudData;pendingCloudData=null;writeCloud(latest);}}
+ finally{syncing=false;if(pendingCloudData){const latest=pendingCloudData;pendingCloudData=null;if(cloudConflict){localConflictSnapshot=JSON.parse(JSON.stringify(latest));}else writeCloud(latest);}}
 }
 window.familyCloud={queueSave(value){if(!activeFamily)return;localCloudDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>writeCloud(value),650);}};
 async function createFamily(){
