@@ -129,7 +129,7 @@ const defaultBudgets={'Продукты':15000,'Жильё и коммуналь
 let data=JSON.parse(localStorage.getItem('familyBudgetData')||'null')||{transactions:[],budgets:defaultBudgets,debts:[],goals:[]};data.debts=data.debts||[];data.goals=data.goals||[];data.bills=data.bills||[];let type='expense';
 const save=()=>{localStorage.setItem('familyBudgetData',JSON.stringify(data));window.familyCloud?.queueSave(data);};
 window.getFamilyLocalData=()=>data;
-window.setFamilyLocalData=next=>{data={...next,transactions:next.transactions||[],budgets:next.budgets||defaultBudgets,debts:next.debts||[],goals:next.goals||[],bills:next.bills||[]};save();render();renderPlans();renderBills();};
+window.setFamilyLocalData=next=>{data={...next,transactions:next.transactions||[],budgets:next.budgets||defaultBudgets,debts:next.debts||[],goals:next.goals||[],bills:next.bills||[]};localStorage.setItem('familyBudgetData',JSON.stringify(data));render();renderPlans();renderBills();};
 const today=()=>new Date().toISOString().slice(0,10);
 $('month').value=today().slice(0,7);$('date').value=today();
 function options(){ $('category').innerHTML=cats[type].map(c=>'<option>'+c+'</option>').join(''); }
@@ -193,7 +193,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://revarqzhukrjayvxqvbn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GLyIu08sprZ824oD4w8c-g_lEwiNglc';
 const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let activeFamily=null, syncTimer=null, syncing=false;
+let activeFamily=null, syncTimer=null, syncing=false, familyChannel=null;
 const familyState=document.getElementById('familyState'), familyStatus=document.getElementById('familyStatus');
 const familySetup=document.getElementById('familySetup'), familyConnected=document.getElementById('familyConnected');
 function familyMessage(text,error=false){familyStatus.textContent=text;familyStatus.style.color=error?'#bd4545':'';}
@@ -209,7 +209,7 @@ async function loadFamily(){
   client.from('family_data').select('data,updated_at').eq('family_id',membership.family_id).single()
  ]);
  if(familyError||dataError){showFamily(null);familyMessage((familyError||dataError).message,true);return;}
- showFamily(family);const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
+ showFamily(family);if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}familyChannel=client.channel('family-data-'+family.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'family_data',filter:'family_id=eq.'+family.id},payload=>{if(!syncing&&payload.new?.data)window.setFamilyLocalData(payload.new.data);}).subscribe();const local=window.getFamilyLocalData();const merged=mergeData(local,shared.data||{});
  window.setFamilyLocalData(merged);
  familyMessage('Семья подключена. Данные синхронизируются между устройствами после изменений.');
  if(JSON.stringify(merged)!==JSON.stringify(shared.data||{}))await writeCloud(merged);
@@ -252,7 +252,7 @@ let mode = 'login';
 function say(text,kind=''){message.textContent=text;message.className='auth-message '+kind;}
 function setMode(next){mode=next;loginTab.classList.toggle('active',mode==='login');signupTab.classList.toggle('active',mode==='signup');submit.textContent=mode==='login'?'Войти':'Создать аккаунт';password.autocomplete=mode==='login'?'current-password':'new-password';say('');}
 function unlock(session){if(!session)return;document.body.classList.remove('auth-locked');gate.hidden=true;loadFamily();let slot=document.querySelector('.top-actions');if(slot&&!document.getElementById('authUser')){const wrap=document.createElement('div');wrap.className='auth-user';wrap.id='authUser';const label=document.createElement('span');label.textContent=session.user.email||'Аккаунт';const out=document.createElement('button');out.type='button';out.textContent='Выйти';out.onclick=async()=>{out.disabled=true;const {error}=await client.auth.signOut();if(error){say(error.message,'error');out.disabled=false;}};wrap.append(label,out);slot.prepend(wrap);}}
-function lock(){activeFamily=null;showFamily(null);document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
+function lock(){activeFamily=null;if(familyChannel){client.removeChannel(familyChannel);familyChannel=null;}showFamily(null);document.body.classList.add('auth-locked');gate.hidden=false;document.getElementById('authUser')?.remove();}
 loginTab.addEventListener('click',()=>setMode('login'));
 signupTab.addEventListener('click',()=>setMode('signup'));
 form.addEventListener('submit',async e=>{e.preventDefault();const mail=email.value.trim();const pass=password.value;if(pass.length<8){say('Пароль должен содержать не менее 8 символов.','error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Входим…':'Создаём аккаунт…';say('');
