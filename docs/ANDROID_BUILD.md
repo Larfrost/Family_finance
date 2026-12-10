@@ -2,7 +2,7 @@
 
 ## Current milestone: reproducible debug APK
 
-The Android wrapper uses Capacitor and packages the existing web application. The website remains the source of truth; the build copies the current app shell into www/ and creates a native Android project in CI.
+The Android wrapper uses Capacitor 9 and Node.js 24 and packages the existing web application. The current workflow targets Android 17 (API 37). The website remains the source of truth; the build copies the current app shell into www/ and creates a native Android project in CI.
 
 ### Build a test APK
 
