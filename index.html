@@ -240,6 +240,70 @@ body{background:#f5f7fb;background-image:radial-gradient(ellipse at 10% 0%,#e8ef
 .sync-recovery{margin-top:13px;padding:15px;border:1px solid #efc7a2;background:#fff8ef;border-radius:13px;color:#75451f}.sync-recovery p{font-size:13px;line-height:1.45;margin:6px 0 12px}.sync-recovery-actions{display:flex;gap:8px;flex-wrap:wrap}.sync-recovery-actions .btn{font-size:12px;padding:9px 11px}.sync-recovery small{display:block;color:#8a674a;margin-top:9px}
 .scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:17px}.scenario-card{border:1px solid var(--line);border-radius:16px;padding:17px;background:linear-gradient(145deg,#fff,#f8faff);min-width:0}.scenario-card h3{font-size:17px;margin:6px 0 14px}.scenario-wide{grid-column:1/-1}.scenario-field{display:block;margin:11px 0;font-size:12px;font-weight:700;color:#637089}.scenario-field input,.scenario-field select{display:block;width:100%;margin-top:6px;border:1px solid #dfe6f0;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit;font-size:14px}.scenario-result{margin-top:15px;padding:14px;border-radius:13px;background:#edf3ff;display:flex;flex-direction:column;gap:4px}.scenario-result small,.scenario-kpis small{color:#71809a;font-size:11px}.scenario-result b{font-size:23px;letter-spacing:-.5px;color:#294879}.scenario-result span{font-size:12px;color:#63738e}.scenario-help{font-size:12px;line-height:1.5;color:#78859a;margin:11px 0 0}.scenario-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.scenario-kpis>div{background:#f3f6fb;border-radius:12px;padding:13px;min-width:0}.scenario-kpis b{display:block;margin-top:6px;font-size:17px;overflow-wrap:anywhere}.scenario-disclaimer{margin-top:15px;padding:13px;border-radius:12px;background:#f5f6f9;color:#758198;font-size:12px;line-height:1.5}
 @media(max-width:620px){.scenario-grid{grid-template-columns:1fr}.scenario-wide{grid-column:auto}.scenario-kpis{grid-template-columns:1fr}.sync-recovery-actions{display:grid;grid-template-columns:1fr}.sync-recovery-actions .btn{width:100%;min-height:42px}}
+
+/* Premium finish v18 — visual system, motion, and mobile polish */
+:root{--ink:#17263f;--muted:#77849a;--line:#e8edf5;--blue:#526fe5;--green:#15966c;--red:#d85e69;--radius-lg:20px;--ease:cubic-bezier(.2,.75,.25,1)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{background-color:#f4f6fb;background-image:radial-gradient(ellipse at 4% 0%,rgba(112,145,239,.12),transparent 31%),radial-gradient(ellipse at 100% 20%,rgba(60,174,132,.08),transparent 26%)}
+.top{position:relative;isolation:isolate;background:linear-gradient(115deg,#101d32 0%,#1d3557 58%,#285567 100%);padding-top:17px;padding-bottom:17px}
+.top:after{content:"";position:absolute;z-index:-1;right:8%;top:-90px;width:280px;height:220px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05;pointer-events:none}
+.brand{font-weight:800;letter-spacing:-.65px}.brand:before{background:linear-gradient(145deg,#a4e7ca,#6c9bf2);box-shadow:0 5px 16px #75b9dc35,inset 0 1px 2px #ffffffb0}
+.top-actions .btn{backdrop-filter:blur(12px);transition:background .2s,border-color .2s,transform .2s}
+.wrap{padding-bottom:32px}
+.toolbar{align-items:center}.toolbar h1{font-size:clamp(22px,2.4vw,29px);font-weight:820;letter-spacing:-1px}
+.card{border-radius:19px;border-color:#e7ecf4;box-shadow:0 5px 22px rgba(24,43,73,.045);transition:box-shadow .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease)}
+@media(hover:hover) and (min-width:801px){.card:hover{box-shadow:0 12px 32px rgba(24,43,73,.075);border-color:#dfe6f2}}
+.metric{border-radius:17px}.metric .value{font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.dashboard-hero{border:1px solid #ffffff12;box-shadow:0 18px 44px #172c4a24}
+.hero-balance,.cashflow-primary b,.scenario-result b{font-variant-numeric:tabular-nums}
+.main-nav{gap:7px}.nav-tab{position:relative;transition:background .2s,color .2s,transform .2s;min-height:42px}
+.nav-tab.active{background:#edf1ff;color:#3f5fd1}
+.nav-tab.active:after{content:"";position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:5px;background:#627ce8}
+.btn,.mini,.action-btn,.family-actions button,.auth-submit{transition:transform .18s var(--ease),box-shadow .18s var(--ease),filter .18s,background .18s}
+.btn:active,.mini:active,.action-btn:active,.nav-tab:active{transform:scale(.97)}
+.primary{background:linear-gradient(135deg,#607ff0,#405fd2);box-shadow:0 6px 16px #526fe52c}
+.primary:hover{box-shadow:0 8px 20px #526fe545;filter:saturate(1.08)}
+.soft{background:#eef2ff;color:#425fd0}
+input,select{transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus{outline:none;border-color:#8298ef!important;box-shadow:0 0 0 3px #7189ed18}
+.modal-back{background:#0d192bb3;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.modal,.setup-card,.auth-card{box-shadow:0 28px 90px rgba(9,24,48,.22)}
+.modal-back.open .modal{animation:premiumSheet .28s var(--ease) both}
+.setup-back.open .setup-card{animation:premiumSheet .3s var(--ease) both}
+@keyframes premiumSheet{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+[data-page]:not([hidden]){animation:premiumEnter .28s var(--ease) both}
+@keyframes premiumEnter{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.progress span,.hero-budget-track span{transition:width .55s var(--ease)}
+.tag{border:1px solid #e7ebfa}
+.empty{line-height:1.55}
+.footer{line-height:1.6}
+:focus-visible{outline:3px solid #8197f077!important;outline-offset:3px!important}
+@media(max-width:600px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .top{padding:14px 15px}
+ .top-actions .btn{min-height:36px}
+ .main-nav{display:flex;justify-content:flex-start;align-items:stretch;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;white-space:nowrap;padding:7px 9px calc(7px + env(safe-area-inset-bottom));min-height:70px}
+ .main-nav::-webkit-scrollbar{display:none}
+ .nav-tab{flex:0 0 72px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 2px;font-size:10px;line-height:1.15;border-radius:12px;white-space:normal}
+ .nav-tab:before{font-size:17px;line-height:1.1;display:block}
+ .nav-tab[data-view="overview"]:before{content:"⌂"}
+ .nav-tab[data-view="operations"]:before{content:"↕"}
+ .nav-tab[data-view="budget"]:before{content:"▤"}
+ .nav-tab[data-view="plans"]:before{content:"◎"}
+ .nav-tab[data-view="payments"]:before{content:"▦"}
+ .nav-tab[data-view="capital"]:before{content:"◈"}
+ .nav-tab[data-view="forecast"]:before{content:"⌁"}
+ .nav-tab.active:after{left:22px;right:22px;bottom:2px}
+ .wrap{padding:0 13px 28px;margin:17px auto 28px}
+ .toolbar{margin-bottom:14px}
+ .card{border-radius:17px;box-shadow:0 4px 17px rgba(24,43,73,.045)}
+ #quickAddBtn{bottom:calc(88px + env(safe-area-inset-bottom));min-height:48px;box-shadow:0 9px 24px #425fd04a}
+ .modal-back{z-index:80}
+ .setup-back{z-index:90}
+}
+@media(hover:none){.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style></head>
 <body class="auth-locked">
 <section class="auth-gate" id="authGate" aria-label="Вход в семейный бюджет">
@@ -258,7 +322,7 @@ body{background:#f5f7fb;background-image:radial-gradient(ellipse at 10% 0%,#e8ef
 </section>
 <div class="app">
 <header class="top"><div class="brand">◈ Семейный бюджет<small>Понятный контроль денег — шаг за шагом</small></div><div class="top-actions"><button class="btn ghost" id="exportBtn">Экспорт</button><button class="btn ghost" id="importBtn">Импорт</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
-<nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="budget">Бюджет</button><button class="nav-tab" data-view="plans" aria-label="Планы и долги">Планы</button><button class="nav-tab" data-view="payments">Платежи</button><button class="nav-tab" data-view="capital">Капитал</button><button class="nav-tab" data-view="forecast">Прогноз</button></nav>
+<nav class="main-nav" aria-label="Разделы приложения"><button class="nav-tab active" data-view="overview" aria-current="page">Обзор</button><button class="nav-tab" data-view="operations">Операции</button><button class="nav-tab" data-view="budget">Бюджет</button><button class="nav-tab" data-view="plans" aria-label="Планы и долги">Планы</button><button class="nav-tab" data-view="payments">Платежи</button><button class="nav-tab" data-view="capital">Капитал</button><button class="nav-tab" data-view="forecast">Прогноз</button></nav>
 <main class="wrap"><div class="toolbar"><h1>Обзор финансов</h1><div class="toolbar-actions"><button class="btn primary" id="quickAddBtn" type="button">＋ Добавить операцию</button><input class="month" id="month" type="month"></div></div>
 <section class="family-panel" id="familyPanel" data-page="overview">
  <div class="family-top"><div><div class="family-title">👨‍👩‍👧 Семейный доступ</div><div class="family-state" id="familyState">Создайте общее пространство или присоединитесь по коду приглашения.</div></div></div>
@@ -536,7 +600,7 @@ function renderScenarios(){
 }
 ['scenarioReserveTarget','scenarioReserveCurrent','scenarioReserveMonthly','scenarioDebtExtra','scenarioDebtStrategy'].forEach(id=>$(id).addEventListener('input',renderScenarios));
 
-document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const view=btn.dataset.view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('[data-page]').forEach(section=>{section.hidden=section.dataset.page!==view;});const titles={overview:'Обзор финансов',operations:'Доходы и расходы',budget:'Бюджет по категориям',plans:'Планы и долги',payments:'Обязательные платежи',capital:'Капитал семьи',forecast:'Финансовые сценарии'};const h=document.querySelector('.toolbar h1');if(h)h.textContent=titles[view]||'Семейный бюджет';if(view==='budget')renderAllocation();if(view==='capital')renderCapital();if(view==='forecast')renderScenarios();window.scrollTo({top:0,behavior:'smooth'});}));
+document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const view=btn.dataset.view;document.querySelectorAll('[data-view]').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});document.querySelectorAll('[data-page]').forEach(section=>{section.hidden=section.dataset.page!==view;});const titles={overview:'Обзор финансов',operations:'Доходы и расходы',budget:'Бюджет по категориям',plans:'Планы и долги',payments:'Обязательные платежи',capital:'Капитал семьи',forecast:'Финансовые сценарии'};const h=document.querySelector('.toolbar h1');if(h)h.textContent=titles[view]||'Семейный бюджет';if(view==='budget')renderAllocation();if(view==='capital')renderCapital();if(view==='forecast')renderScenarios();if(window.matchMedia('(max-width: 600px)').matches){const nav=btn.parentElement;nav.scrollTo({left:Math.max(0,btn.offsetLeft-nav.offsetLeft-(nav.clientWidth-btn.offsetWidth)/2),behavior:'smooth'});}window.scrollTo({top:0,behavior:'smooth'});}));
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
