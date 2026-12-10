@@ -238,7 +238,7 @@ $('addGoal').onclick=()=>openRecordModal('goal');
 function openRecordModal(kind,item=null){
  const cfg={debt:{title:item?'Изменить долг':'Новый долг',fields:[['name','Название долга','text','Кредит'],['balance','Остаток долга, ₽','number','0'],['rate','Ставка годовых, %','number','0'],['payment','Обязательный платёж в месяц, ₽','number','0']]},goal:{title:item?'Изменить цель':'Новая цель',fields:[['name','Название цели','text','Финансовая подушка'],['target','Сколько нужно накопить, ₽','number','0'],['current','Уже накоплено, ₽','number','0']]},bill:{title:item?'Изменить платёж':'Новый регулярный платёж',fields:[['name','Название платежа','text','Коммунальные услуги'],['amount','Сумма, ₽','number','0'],['day','Оплатить до какого числа (1–28)','number','10'],['category','Категория','text','ЖКХ, кредит, связь']]}}[kind];
  $('recordModalTitle').textContent=cfg.title;$('recordId').value=item?.id||'';
- $('recordFields').innerHTML=cfg.fields.map(([key,label,t,placeholder])=>'<label class="field"><span>'+label+'</span><input name="'+key+'" type="'+t+'" '+(t==='number'?'min="0" step="0.01"':'maxlength="70"')+' required placeholder="'+placeholder+'" value="'+(item?.[key]??'')+'"></label>').join('');
+ $('recordFields').innerHTML=cfg.fields.map(([key,label,t,placeholder])=>'<label class="field"><span>'+label+'</span><input name="'+key+'" type="'+t+'" '+(t==='number'?'min="0" step="0.01"':'maxlength="70"')+' required placeholder="'+placeholder+'" value="'+esc(item?.[key]??'')+'"></label>').join('');
  $('recordForm').dataset.kind=kind;$('recordModal').classList.add('open');$('recordFields').querySelector('input')?.focus();
 }
 $('recordCancel').onclick=()=>$('recordModal').classList.remove('open');
