@@ -186,7 +186,7 @@ signupTab.addEventListener('click',()=>setMode('signup'));
 form.addEventListener('submit',async e=>{e.preventDefault();const mail=email.value.trim();const pass=password.value;if(pass.length<8){say('Пароль должен содержать не менее 8 символов.','error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Входим…':'Создаём аккаунт…';say('');
 try{
  let result;
- if(mode==='signup') result=await client.auth.signUp({email:mail,password:pass});
+ if(mode==='signup') result=await client.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:'https://larfrost.github.io/Family_finance/'}});
  else result=await client.auth.signInWithPassword({email:mail,password:pass});
  if(result.error)throw result.error;
  if(result.data.session){unlock(result.data.session);say('Вход выполнен.','success');}
